@@ -1,0 +1,21 @@
+# FICHERO · .github/workflows/ci.yml
+name: CI                     # nombre del workflow en la pestaña Actions
+
+on:                          # cuándo se ejecuta
+  push:                      # al hacer push...
+    branches: [main]         # ...solo a main
+  pull_request:              # y en cada PR (al abrirla o subir commits)
+
+jobs:                        # los trabajos a hacer
+  comprobar:                 # nombre del job (lo eliges tú)
+    runs-on: ubuntu-latest   # máquina limpia de GitHub con Linux
+    permissions:             # qué puede tocar el job en GitHub
+      contents: read         # solo leer el código, nada más
+    steps:                   # los pasos, en orden
+      - uses: actions/checkout@v6         # descarga tu repo en la máquina
+      - name: JSON del plugin válidos     # título del paso en el log
+        run: |                            # comandos de terminal; si uno falla, el paso sale en rojo
+          python -m json.tool .claude-plugin/plugin.json
+          python -m json.tool .claude-plugin/marketplace.json
+      - name: El script de la skill arranca
+        run: python skills/saludo/scripts/saludo.py   # ejecuta el script: si falla, el check sale en rojo
